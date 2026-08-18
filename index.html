@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITAN DIGITAL OTC | Institutional Liquidity Gateway</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #07090e;
+            --card-bg: rgba(15, 18, 26, 0.85);
+            --gold-primary: #f0b90b;
+            --gold-glow: #d4af37;
+            --gold-gradient: linear-gradient(135deg, #c5a059 0%, #fef0a0 30%, #b8860b 70%, #e6ca65 100%);
+            --text-main: #f0f3f8;
+            --text-muted: #6c757d;
+            --accent-cyan: #00f2fe;
+            --accent-green: #0ecb81;
+            --border-color: rgba(240, 185, 11, 0.2);
+            --border-glass: rgba(255, 255, 255, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Subtle Background Logo Watermark */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 780px;
+            height: 780px;
+            background: url('46314699-D40F-4D90-8883-01701CF0974C.PNG') no-repeat center center/contain;
+            opacity: 0.05;
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(1px);
+        }
+
+        .ambient-glow-1 {
+            position: fixed;
+            top: -15%;
+            left: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(240, 185, 11, 0.08) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -15%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 242, 254, 0.05) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            background: var(--card-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 32px 26px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(240, 185, 11, 0.05);
+            position: relative;
+        }
+
+        /* Top System Status Bar */
+        .system-ticker {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            font-family: 'Space Grotesk', monospace;
+            color: var(--text-muted);
+            letter-spacing: 0.8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 12px;
+            margin-bottom: 22px;
+            text-transform: uppercase;
+        }
+
+        .ticker-node {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .logo-wrapper {
+            position: relative;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+
+        .header img {
+            width: 95px;
+            height: 95px;
+            border-radius: 50%;
+            border: 2px solid rgba(240, 185, 11, 0.5);
+            box-shadow: 0 0 25px rgba(240, 185, 11, 0.25);
+            transition: transform 0.4s ease;
+        }
+
+        .header img:hover {
+            transform: scale(1.03);
+        }
+
+        .header h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 26px;
+            font-weight: 700;
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 2px;
+            margin-top: 4px;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 3px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 20px;
+        }
+
+        .metric-card {
+            text-align: center;
+        }
+
+        .metric-title {
+            color: var(--text-muted);
+            font-size: 9px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .metric-value {
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', monospace;
+        }
+
+        .tab-group {
+            display: flex;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            padding: 3px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .tab-btn.active {
+            background: var(--gold-gradient);
+            color: #050608;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(240, 185, 11, 0.2);
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .payment-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 12px;
+            transition: border-color 0.3s ease;
+        }
+
+        .payment-card:hover {
+            border-color: rgba(240, 185, 11, 0.3);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .payment-title {
+            color: var(--gold-primary);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .network-tag {
+            background: rgba(240, 185, 11, 0.12);
+            color: var(--gold-primary);
+            font-size: 9px;
+            padding: 2px 7px;
+            border-radius: 4px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', monospace;
+        }
+
+        .address-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #0b0d13;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 7px;
+            padding: 8px 10px;
+            font-family: 'Space Grotesk', monospace;
+            font-size: 11px;
+            color: #d1d5db;
+        }
+
+        .address-text {
+            word-break: break-all;
+            padding-right: 8px;
+        }
+
+        .copy-btn {
+            background: var(--gold-gradient);
+            color: #000;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-weight: 700;
+            font-size: 10px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: filter 0.2s ease, transform 0.1s ease;
+        }
+
+        .copy-btn:active {
+            transform: scale(0.96);
+        }
+
+        .bank-info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .bank-item {
+            background: #0b0d13;
+            padding: 8px 10px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .bank-item span {
+            display: block;
+            color: var(--text-muted);
+            font-size: 9px;
+            margin-bottom: 2px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .bank-item strong {
+            color: #fff;
+            font-size: 11px;
+            font-family: 'Space Grotesk', monospace;
+        }
+
+        /* Admin Gateway Footer Link */
+        .admin-footer {
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            padding-top: 14px;
+        }
+
+        .admin-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            cursor: pointer;
+            font-size: 10px;
+            font-family: 'Space Grotesk', monospace;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            transition: color 0.3s ease;
+        }
+
+        .admin-btn:hover {
+            color: var(--gold-primary);
+        }
+
+        /* Admin Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .admin-modal {
+            background: #0f121a;
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            width: 100%;
+            max-width: 440px;
+            padding: 22px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.9);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            padding-bottom: 10px;
+        }
+
+        .modal-title {
+            color: var(--gold-primary);
+            font-size: 14px;
+            font-weight: 700;
+            font-family: 'Space Grotesk', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .input-group {
+            margin-bottom: 10px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 8px 10px;
+            background: #06070a;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border-radius: 5px;
+            font-size: 11px;
+            font-family: 'Space Grotesk', monospace;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+        }
+
+        .save-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--gold-gradient);
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 10px;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="ambient-glow-1"></div>
+<div class="ambient-glow-2"></div>
+
+<div class="container">
+    <!-- Top Corporate Ticker -->
+    <div class="system-ticker">
+        <div class="ticker-node">
+            <span class="status-dot"></span> NODE: HK-SG-OTC-09
+        </div>
+        <div>CLEARING SPEED: &lt;3 MIN</div>
+    </div>
+
+    <!-- Header Section -->
+    <div class="header">
+        <div class="logo-wrapper">
+            <img src="46314699-D40F-4D90-8883-01701CF0974C.PNG" alt="Titan OTC Logo">
+        </div>
+        <h1>TITAN DIGITAL</h1>
+        <p>Institutional USDT & INR Liquidity Desk</p>
+    </div>
+
+    <!-- Live Performance Metrics -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-title">Network Fee</div>
+            <div class="metric-value" style="color: var(--accent-green);">0.00 %</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-title">Liquidity Pool</div>
+            <div class="metric-value">99.8% AVAIL</div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-title">Execution</div>
+            <div class="metric-value">AUTOMATED</div>
+        </div>
+    </div>
+
+    <!-- Settlement Mode Switcher -->
+    <div class="tab-group">
+        <button class="tab-btn active" onclick="switchTab('crypto')">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v2h-2zm0 4h2v6h-2z"/></svg>
+            USDT Settlement
+        </button>
+        <button class="tab-btn" onclick="switchTab('inr')">
+            <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24"><path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+            INR Settlement
+        </button>
+    </div>
+
+    <!-- USDT Tab Content -->
+    <div id="crypto" class="section active">
+        <div class="payment-card">
+            <div class="card-header">
+                <span class="payment-title">USDT Deposit Destination</span>
+                <span class="network-tag">TRC20</span>
+            </div>
+            <div class="address-box">
+                <span id="disp-trc20" class="address-text">TXXXXXXXXXXXXX_TRC20_WALLET</span>
+                <button class="copy-btn" onclick="copyText('disp-trc20')">COPY</button>
+            </div>
+        </div>
+
+        <div class="payment-card">
+            <div class="card-header">
+                <span class="payment-title">USDT Deposit Destination</span>
+                <span class="network-tag">BEP20 / ERC20</span>
+            </div>
+            <div class="address-box">
+                <span id="disp-bep20" class="address-text">0xXXXXXXXXXXXXX_BEP20_WALLET</span>
+                <button class="copy-btn" onclick="copyText('disp-bep20')">COPY</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- INR Tab Content -->
+    <div id="inr" class="section">
+        <div class="payment-card">
+            <div class="card-header">
+                <span class="payment-title">Direct UPI Clearing</span>
+                <span class="network-tag" style="background: rgba(14,203,129,0.15); color: var(--accent-green);">INSTANT</span>
+            </div>
+            <div class="address-box">
+                <span id="disp-upi" class="address-text">titanusdt@upi</span>
+                <button class="copy-btn" onclick="copyText('disp-upi')">COPY</button>
+            </div>
+        </div>
+
+        <div class="payment-card">
+            <div class="card-header">
+                <span class="payment-title">Corporate Wire Transfer</span>
+                <span class="network-tag">IMPS / NEFT</span>
+            </div>
+            <div class="bank-info-grid">
+                <div class="bank-item" style="grid-column: span 2;">
+                    <span>BENEFICIARY HOLDER NAME</span>
+                    <strong id="disp-holder-name">Titan Global Enterprises</strong>
+                </div>
+                <div class="bank-item">
+                    <span>SETTLEMENT BANK</span>
+                    <strong id="disp-bank-name">HDFC Bank</strong>
+                </div>
+                <div class="bank-item">
+                    <span>IFSC CODE</span>
+                    <strong id="disp-ifsc">HDFC0001234</strong>
+                </div>
+                <div class="bank-item" style="grid-column: span 2;">
+                    <span>ACCOUNT NUMBER</span>
+                    <strong id="disp-acc-num">918237XXXXXXXX</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Control Button -->
+    <div class="admin-footer">
+        <button class="admin-btn" onclick="openAdminModal()">🔐 Liquidity Node Config (Admin)</button>
+    </div>
+</div>
+
+<!-- Admin Modal Overlay -->
+<div id="adminModal" class="modal-overlay">
+    <div class="admin-modal">
+        <div class="modal-header">
+            <span class="modal-title">Node Configuration</span>
+            <button class="close-btn" onclick="closeAdminModal()">&times;</button>
+        </div>
+        <div class="input-group">
+            <label>TRC20 Deposit Address</label>
+            <input type="text" id="input-trc20" placeholder="Paste TRC20 Address">
+        </div>
+        <div class="input-group">
+            <label>BEP20 Deposit Address</label>
+            <input type="text" id="input-bep20" placeholder="Paste BEP20 Address">
+        </div>
+        <div class="input-group">
+            <label>UPI Gateway ID</label>
+            <input type="text" id="input-upi" placeholder="Paste UPI ID">
+        </div>
+        <div class="input-group">
+            <label>Account Holder Name</label>
+            <input type="text" id="input-holder-name" placeholder="Beneficiary Holder Name">
+        </div>
+        <div class="input-group">
+            <label>Settlement Bank Name</label>
+            <input type="text" id="input-bank-name" placeholder="Bank Name">
+        </div>
+        <div class="input-group">
+            <label>Account Number</label>
+            <input type="text" id="input-acc-num" placeholder="Account Number">
+        </div>
+        <div class="input-group">
+            <label>IFSC Code</label>
+            <input type="text" id="input-ifsc" placeholder="IFSC Code">
+        </div>
+        <button class="save-btn" onclick="saveAdminData()">UPDATE NODE CONFIGURATION</button>
+    </div>
+</div>
+
+<script>
+    function switchTab(tab) {
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+        
+        if (tab === 'crypto') {
+            document.querySelectorAll('.tab-btn')[0].classList.add('active');
+            document.getElementById('crypto').classList.add('active');
+        } else {
+            document.querySelectorAll('.tab-btn')[1].classList.add('active');
+            document.getElementById('inr').classList.add('active');
+        }
+    }
+
+    function copyText(elementId) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            const btn = event.target;
+            btn.innerText = 'COPIED';
+            btn.style.background = '#0ecb81';
+            setTimeout(() => {
+                btn.innerText = 'COPY';
+                btn.style.background = '';
+            }, 1800);
+        });
+    }
+
+    function openAdminModal() {
+        const pass = prompt("Authorization PIN Required:");
+        if (pass === "titan123") {
+            document.getElementById('adminModal').classList.add('active');
+            loadSavedDataToInputs();
+        } else if (pass !== null) {
+            alert("Access Denied: Invalid Security Credentials.");
+        }
+    }
+
+    function closeAdminModal() {
+        document.getElementById('adminModal').classList.remove('active');
+    }
+
+    function saveAdminData() {
+        const fields = ['trc20', 'bep20', 'upi', 'holder-name', 'bank-name', 'acc-num', 'ifsc'];
+        fields.forEach(field => {
+            const val = document.getElementById(`input-${field}`).value;
+            if (val) localStorage.setItem(field, val);
+        });
+
+        applyData();
+        alert('Liquidity node configuration updated successfully.');
+        closeAdminModal();
+    }
+
+    function applyData() {
+        const map = {
+            'trc20': 'disp-trc20',
+            'bep20': 'disp-bep20',
+            'upi': 'disp-upi',
+            'holder-name': 'disp-holder-name',
+            'bank-name': 'disp-bank-name',
+            'acc-num': 'disp-acc-num',
+            'ifsc': 'disp-ifsc'
+        };
+
+        for (let key in map) {
+            const savedVal = localStorage.getItem(key);
+            if (savedVal) {
+                document.getElementById(map[key]).innerText = savedVal;
+            }
+        }
+    }
+
+    function loadSavedDataToInputs() {
+        const fields = ['trc20', 'bep20', 'upi', 'holder-name', 'bank-name', 'acc-num', 'ifsc'];
+        fields.forEach(field => {
+            document.getElementById(`input-${field}`).value = localStorage.getItem(field) || '';
+        });
+    }
+
+    window.onload = applyData;
+</script>
+
+</body>
+</html>
